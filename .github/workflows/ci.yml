@@ -33,6 +33,15 @@ jobs:
       - name: 전체 테스트 + 집계 커버리지
         run: ./gradlew test testCodeCoverageReport --no-daemon
 
+      - name: 테스트 결과(JUnit XML) 업로드
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-unit
+          path: '**/build/test-results/**/TEST-*.xml'
+          if-no-files-found: warn
+          retention-days: 90
+
       - name: 커버리지 요약 (Job Summary)
         if: always()
         run: python3 scripts/coverage-summary.py >> "$GITHUB_STEP_SUMMARY"
@@ -150,6 +159,15 @@ jobs:
       - name: 컨테이너 간 블랙박스 E2E (sut ↔ tester)
         run: docker compose -f docker-compose.e2e.yml up --abort-on-container-exit --exit-code-from tester
 
+      - name: 테스트 결과(JUnit XML) 업로드
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-e2e-container
+          path: '**/build/test-results/**/TEST-*.xml'
+          if-no-files-found: warn
+          retention-days: 90
+
   parallel-e2e:
     name: Parallel collection E2E (pjacoco)
     runs-on: ubuntu-latest
@@ -168,6 +186,15 @@ jobs:
       - name: pjacoco 해소 + 병렬 E2E (실패 시 fail — skip 아님)
         run: bash scripts/run-parallel-e2e.sh
 
+      - name: 테스트 결과(JUnit XML) 업로드
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-e2e-parallel
+          path: '**/build/test-results/**/TEST-*.xml'
+          if-no-files-found: warn
+          retention-days: 90
+
   inprocess-e2e:
     name: In-process collection E2E (pjacoco)
     runs-on: ubuntu-latest
@@ -185,6 +212,15 @@ jobs:
 
       - name: in-process E2E (pjacoco 해소, 실패 시 fail)
         run: bash scripts/run-inprocess-e2e.sh
+
+      - name: 테스트 결과(JUnit XML) 업로드
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-e2e-inprocess
+          path: '**/build/test-results/**/TEST-*.xml'
+          if-no-files-found: warn
+          retention-days: 90
 
   action-pr-comment-smoke:
     name: Action pr-comment 실PR 스모크 (label 게이트, 온디맨드) [FU-REQ-007]
